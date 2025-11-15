@@ -22,6 +22,41 @@ Qwen3 Reranker models are cross-encoder models designed for document reranking t
 - **Architecture**: Built on Qwen3 foundation (decoder-only transformer)
 - **License**: Apache 2.0
 
+## 🚀 Cohere-Compatible API Server
+
+This project includes a production-ready REST API that implements the Cohere Rerank v2 API specification:
+
+```bash
+# Start the API server
+python api_server.py
+
+# Test the API
+python test_api.py
+```
+
+**Features**:
+- ✅ Full Cohere Rerank v2 API compatibility
+- ✅ Drop-in replacement for Cohere API
+- ✅ Multiple model sizes (0.6B, 4B, 8B)
+- ✅ Model caching for fast inference
+- ✅ Automatic device selection (MPS/CPU)
+- ✅ Interactive API documentation (Swagger/ReDoc)
+- ✅ Structured document support
+
+**Quick Example**:
+```python
+import requests
+
+response = requests.post("http://localhost:8000/v2/rerank", json={
+    "model": "rerank-qwen-4b",
+    "query": "machine learning algorithms",
+    "documents": ["Neural networks...", "The weather...", "Random forests..."],
+    "top_n": 2
+})
+```
+
+See [API_DOCS.md](API_DOCS.md) for complete API documentation.
+
 ## Setup
 
 ### Prerequisites
