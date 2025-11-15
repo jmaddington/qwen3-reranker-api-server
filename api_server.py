@@ -406,17 +406,49 @@ async def rerank(
 # Startup event to preload default model
 @app.on_event("startup")
 async def startup_event():
-    """Preload default model on startup"""
+    """
+    Preload default model on startup
+    Auto-download models if needed and HF_TOKEN is available
+    """
     logger.info("Starting Qwen3 Reranker API Server")
     logger.info(f"Available models: {list(AVAILABLE_MODELS.keys())}")
 
-    # Optionally preload a model
-    # Uncomment to preload the default model on startup
-    # try:
-    #     logger.info(f"Preloading default model: {DEFAULT_MODEL}")
-    #     load_model(DEFAULT_MODEL)
-    # except Exception as e:
-    #     logger.warning(f"Failed to preload model: {str(e)}")
+    # Check if any models are downloaded
+    from download_models import is_model_downloaded, download_model, get_hf_token
+
+    models_available = []
+    for model_name in ["0.6b", "4b", "8b"]:
+        if is_model_downloaded(model_name):
+            models_available.append(model_name)
+
+    if models_available:
+        logger.info(f"Found downloaded models: {', '.join(models_available)}")
+    else:
+        logger.warning("No models found locally")
+
+        # Try to auto-download default model if HF_TOKEN is available
+        hf_token = get_hf_token()
+        if hf_token:
+            logger.info("HF_TOKEN found in environment - attempting to download default model")
+            logger.info(f"Downloading default model: {DEFAULT_MODEL.replace('qwen-reranker-', '')}...")
+
+            try:
+                model_size = DEFAULT_MODEL.replace("qwen-reranker-", "")
+                success = download_model(model_size, cache_dir="./models", token=hf_token)
+
+                if success:
+                    logger.info(f"✓ Successfully downloaded {DEFAULT_MODEL}")
+                else:
+                    logger.error(f"✗ Failed to download {DEFAULT_MODEL}")
+                    logger.error("API may not function correctly without models")
+            except Exception as e:
+                logger.error(f"Error during auto-download: {str(e)}")
+                logger.error("API may not function correctly without models")
+        else:
+            logger.warning("No HF_TOKEN found in environment")
+            logger.warning("Models must be downloaded manually:")
+            logger.warning("  python download_models.py --token YOUR_HF_TOKEN")
+            logger.warning("Or set HF_TOKEN environment variable and restart")
 
 
 if __name__ == "__main__":

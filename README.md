@@ -80,21 +80,60 @@ See [API_DOCS.md](API_DOCS.md) for complete documentation and [litellm_config.ya
 
 - Python 3.10 or higher
 - Apple Silicon Mac (for optimal performance)
-- ~25 GB free disk space
+- HuggingFace token (get from https://huggingface.co/settings/tokens)
+- ~25 GB free disk space (or ~8 GB for single model)
 
-### Installation
+### Quick Setup
 
-1. Clone this repository
-2. Activate the virtual environment:
+1. **Set your HuggingFace token**:
+   ```bash
+   export HF_TOKEN=hf_your_token_here
+   ```
+
+2. **Start the API server** (auto-downloads models if needed):
+   ```bash
+   python api_server.py
+   ```
+
+That's it! The server will automatically download the default model (4B) if not present.
+
+### Manual Model Download
+
+If you want to download specific models or all models in advance:
 
 ```bash
+# Download all models
+python download_models.py
+
+# Download specific model
+python download_models.py --models 4b
+
+# Check what's downloaded
+python download_models.py --check
+```
+
+See [DOWNLOAD.md](DOWNLOAD.md) for complete download documentation.
+
+### Advanced Installation
+
+1. Clone this repository
+2. Create and activate virtual environment:
+
+```bash
+python -m venv venv
 source venv/bin/activate
 ```
 
-3. Install dependencies (already installed):
+3. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+4. Download models (or let API server auto-download):
+
+```bash
+python download_models.py --models 4b
 ```
 
 ## Usage
