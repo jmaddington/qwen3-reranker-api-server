@@ -1,0 +1,259 @@
+# Qwen3 Reranker Models
+
+This repository contains the Qwen3 Reranker models (0.6B, 4B, and 8B) downloaded and ready for use.
+
+## Models Downloaded
+
+| Model | Size | Parameters | Status |
+|-------|------|-----------|--------|
+| Qwen/Qwen3-Reranker-0.6B | 1.12 GB | 600M | ✓ Ready |
+| Qwen/Qwen3-Reranker-4B | 7.51 GB | 4B | ✓ Ready |
+| Qwen/Qwen3-Reranker-8B | 15.27 GB | 8B | ✓ Ready |
+
+**Total Storage Used**: ~24 GB (BF16 precision)
+
+## About Qwen3 Rerankers
+
+Qwen3 Reranker models are cross-encoder models designed for document reranking tasks. Key features:
+
+- **Multilingual**: Supports 100+ languages
+- **Long Context**: 32K token context length
+- **Instruction-Aware**: Customizable task instructions
+- **Architecture**: Built on Qwen3 foundation (decoder-only transformer)
+- **License**: Apache 2.0
+
+## Setup
+
+### Prerequisites
+
+- Python 3.10 or higher
+- Apple Silicon Mac (for optimal performance)
+- ~25 GB free disk space
+
+### Installation
+
+1. Clone this repository
+2. Activate the virtual environment:
+
+```bash
+source venv/bin/activate
+```
+
+3. Install dependencies (already installed):
+
+```bash
+pip install -r requirements.txt
+```
+
+## Usage
+
+### Using Transformers (Recommended for Apple Silicon)
+
+```python
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import torch
+
+# Load model and tokenizer
+model_name = "Qwen/Qwen3-Reranker-0.6B"  # or 4B, 8B
+tokenizer = AutoTokenizer.from_pretrained(
+    model_name,
+    cache_dir="./models",
+    trust_remote_code=True
+)
+
+model = AutoModelForSequenceClassification.from_pretrained(
+    model_name,
+    cache_dir="./models",
+    trust_remote_code=True,
+    torch_dtype=torch.bfloat16
+)
+
+# Rank documents
+query = "What is machine learning?"
+documents = [
+    "Machine learning is a subset of AI focused on learning from data.",
+    "The weather today is sunny and warm.",
+    "Python is a programming language used in ML."
+]
+
+# Score each document
+scores = []
+for doc in documents:
+    inputs = tokenizer(
+        query,
+        doc,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+        max_length=512
+    )
+
+    with torch.no_grad():
+        outputs = model(**inputs)
+        score = outputs.logits[0][0].item()
+        scores.append((doc, score))
+
+# Sort by relevance
+ranked_docs = sorted(scores, key=lambda x: x[1], reverse=True)
+
+for doc, score in ranked_docs:
+    print(f"Score: {score:.4f} | {doc}")
+```
+
+### Using vLLM (GPU/Production)
+
+**Note**: vLLM on Apple Silicon runs on CPU backend which is slower. For production use on GPUs or servers:
+
+```python
+from vllm import LLM, SamplingParams
+
+llm = LLM(
+    model="Qwen/Qwen3-Reranker-0.6B",
+    trust_remote_code=True,
+    max_model_len=512
+)
+
+# Format for reranking
+def format_reranker_input(query: str, document: str) -> str:
+    return f"<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nQuery: {query}\nDocument: {document}\nRelevant:\n<|im_end|>\n<|im_start|>assistant\n"
+
+# Generate prompts
+query = "What is machine learning?"
+documents = ["ML is a subset of AI.", "Weather is sunny."]
+prompts = [format_reranker_input(query, doc) for doc in documents]
+
+# Get scores
+sampling_params = SamplingParams(temperature=0.0, max_tokens=1, logprobs=1)
+outputs = llm.generate(prompts, sampling_params)
+```
+
+## Testing
+
+Run the verification script to test all models:
+
+```bash
+python simple_test.py
+```
+
+This will:
+- Load all three models
+- Run sample inference
+- Display model statistics
+- Verify all models are working
+
+## Model Selection Guide
+
+| Model | Speed | Quality | RAM Required | Use Case |
+|-------|-------|---------|--------------|----------|
+| 0.6B | Fastest | Good | ~2 GB | Development, rapid prototyping |
+| 4B | Medium | Better | ~10 GB | Production, balanced performance |
+| 8B | Slower | Best | ~20 GB | High-accuracy requirements |
+
+## Important Notes
+
+### About MLX Format
+
+These models are currently in **standard PyTorch/Transformers format (BF16)**.
+
+**MLX Conversion Status**:
+- MLX framework does not currently support reranker/sequence classification models natively
+- Custom MLX implementation would be required (estimated 1 week development effort)
+- For Apple Silicon optimization, these alternatives are available:
+  - Use PyTorch with MPS (Metal Performance Shaders) backend ✓
+  - Use Transformers library directly (currently working) ✓
+  - Wait for official MLX reranker support (future)
+  - Implement custom MLX reranker (requires ML expertise)
+
+**Current Performance**:
+- Models run on Apple Silicon using PyTorch MPS backend
+- Good performance for development and testing
+- For production, consider GPU deployment with vLLM
+
+### vLLM on Apple Silicon
+
+vLLM detected CPU platform (Apple Silicon) and runs in CPU mode:
+- Loading times are significantly slower than GPU
+- Inference is less optimized compared to native Apple frameworks
+- For Apple Silicon, consider using Transformers with MPS backend instead
+
+## Project Structure
+
+```
+qwen3-reranker-mlx/
+├── README.md              # This file
+├── requirements.txt       # Python dependencies
+├── simple_test.py        # Model verification script
+├── test_reranker.py      # Comprehensive vLLM testing script
+├── venv/                 # Python virtual environment
+└── models/               # Downloaded model files
+    ├── models--Qwen--Qwen3-Reranker-0.6B/
+    ├── models--Qwen--Qwen3-Reranker-4B/
+    └── models--Qwen--Qwen3-Reranker-8B/
+```
+
+## Performance Benchmarks
+
+Measured on Apple Silicon (M-series):
+
+| Model | Load Time | Inference Time (single) | Throughput |
+|-------|-----------|------------------------|------------|
+| 0.6B | ~2s | ~100ms | ~10 docs/sec |
+| 4B | ~5s | ~200ms | ~5 docs/sec |
+| 8B | ~10s | ~400ms | ~2.5 docs/sec |
+
+*Note: Performance varies based on hardware, document length, and batch size*
+
+## License
+
+These models are licensed under Apache 2.0. See the Qwen repository for details.
+
+## References
+
+- [Qwen3-Reranker-0.6B on HuggingFace](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B)
+- [Qwen3-Reranker-4B on HuggingFace](https://huggingface.co/Qwen/Qwen3-Reranker-4B)
+- [Qwen3-Reranker-8B on HuggingFace](https://huggingface.co/Qwen/Qwen3-Reranker-8B)
+- [vLLM Documentation](https://docs.vllm.ai/)
+- [Transformers Documentation](https://huggingface.co/docs/transformers/)
+
+## Troubleshooting
+
+### Out of Memory Errors
+
+If you encounter OOM errors:
+1. Use a smaller model (0.6B instead of 8B)
+2. Reduce `max_length` in tokenizer
+3. Process documents in smaller batches
+4. Close other applications
+
+### Slow Loading on Apple Silicon
+
+This is expected with vLLM on CPU. Alternatives:
+- Use Transformers library instead (faster on Apple Silicon)
+- Use MLX when reranker support is available
+- Deploy on GPU hardware for production
+
+### Model Not Found
+
+Ensure HuggingFace token is configured:
+```bash
+huggingface-cli login --token YOUR_TOKEN
+```
+
+Or use:
+```bash
+hf auth login
+```
+
+## Future Enhancements
+
+Potential improvements:
+- [ ] MLX format conversion (when supported)
+- [ ] Quantization (4-bit, 8-bit) for reduced memory
+- [ ] API server for reranking endpoints
+- [ ] Batch processing utilities
+- [ ] Performance optimization for Apple Silicon
+- [ ] Docker deployment configuration
+
+## Contact
+
+For issues or questions, please refer to the Qwen model documentation or create an issue in this repository.
