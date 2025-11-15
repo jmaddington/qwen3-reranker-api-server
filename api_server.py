@@ -31,17 +31,12 @@ model_cache = {}
 
 # Available models
 AVAILABLE_MODELS = {
-    "rerank-qwen-0.6b": "Qwen/Qwen3-Reranker-0.6B",
-    "rerank-qwen-4b": "Qwen/Qwen3-Reranker-4B",
-    "rerank-qwen-8b": "Qwen/Qwen3-Reranker-8B",
-    # Aliases for Cohere compatibility
-    "rerank-v3.5": "Qwen/Qwen3-Reranker-8B",  # Map to best model
-    "rerank-v3.0": "Qwen/Qwen3-Reranker-4B",
-    "rerank-english-v3.0": "Qwen/Qwen3-Reranker-4B",
-    "rerank-multilingual-v3.0": "Qwen/Qwen3-Reranker-4B",
+    "qwen-reranker-0.6b": "Qwen/Qwen3-Reranker-0.6B",
+    "qwen-reranker-4b": "Qwen/Qwen3-Reranker-4B",
+    "qwen-reranker-8b": "Qwen/Qwen3-Reranker-8B",
 }
 
-DEFAULT_MODEL = "rerank-qwen-4b"
+DEFAULT_MODEL = "qwen-reranker-4b"
 
 # Pydantic models for request/response
 
@@ -81,7 +76,7 @@ class RerankRequest(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "model": "rerank-qwen-4b",
+                "model": "qwen-reranker-4b",
                 "query": "What is machine learning?",
                 "documents": [
                     "Machine learning is a subset of AI.",
@@ -360,7 +355,7 @@ async def rerank(
     """
     Rerank documents by relevance to a query
 
-    This endpoint is compatible with Cohere's Rerank v2 API.
+    Compatible with Cohere Rerank v2 API format for use with LiteLLM.
     """
     try:
         logger.info(f"Rerank request: model={request.model}, query_len={len(request.query)}, docs={len(request.documents)}")

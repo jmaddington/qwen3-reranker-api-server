@@ -1,0 +1,33 @@
+# LiteLLM Configuration for Qwen3 Reranker API
+# Usage: litellm --config litellm_config.yaml
+
+model_list:
+  # Qwen Reranker Models
+  - model_name: qwen-reranker-0.6b
+    litellm_params:
+      model: rerank/qwen-reranker-0.6b
+      api_base: http://localhost:8000/v2
+      api_key: dummy  # Not required but LiteLLM may expect it
+
+  - model_name: qwen-reranker-4b
+    litellm_params:
+      model: rerank/qwen-reranker-4b
+      api_base: http://localhost:8000/v2
+      api_key: dummy
+
+  - model_name: qwen-reranker-8b
+    litellm_params:
+      model: rerank/qwen-reranker-8b
+      api_base: http://localhost:8000/v2
+      api_key: dummy
+
+# General settings
+general_settings:
+  master_key: sk-1234  # Set your own master key for authentication
+  database_url: null   # Optional: set if you want to use a database
+
+# Optional: Set default model
+litellm_settings:
+  drop_params: true
+  success_callback: []
+  failure_callback: []

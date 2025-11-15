@@ -42,7 +42,7 @@ def test_rerank_simple():
     print("="*80)
 
     data = {
-        "model": "rerank-qwen-0.6b",
+        "model": "qwen-reranker-0.6b",
         "query": "What is machine learning?",
         "documents": [
             "Machine learning is a subset of artificial intelligence focused on learning from data.",
@@ -76,7 +76,7 @@ def test_rerank_with_documents():
     print("="*80)
 
     data = {
-        "model": "rerank-qwen-4b",
+        "model": "qwen-reranker-4b",
         "query": "best wireless headphones under $200",
         "documents": [
             "Sony WH-1000XM4 - $249.99 - Premium noise cancelling",
@@ -123,7 +123,7 @@ def test_rerank_structured_docs():
     print("="*80)
 
     data = {
-        "model": "rerank-qwen-0.6b",
+        "model": "qwen-reranker-0.6b",
         "query": "authentication in REST APIs",
         "documents": [
             {
@@ -160,14 +160,14 @@ def test_rerank_structured_docs():
     return response.status_code == 200
 
 
-def test_cohere_compatibility():
-    """Test Cohere model aliases"""
+def test_litellm_format():
+    """Test LiteLLM compatible format"""
     print("\n" + "="*80)
-    print("TEST: Cohere Model Compatibility")
+    print("TEST: LiteLLM Format")
     print("="*80)
 
     data = {
-        "model": "rerank-v3.5",  # Cohere model alias
+        "model": "qwen-reranker-8b",
         "query": "climate change impact",
         "documents": [
             "Global temperatures are rising due to greenhouse gas emissions.",
@@ -176,7 +176,7 @@ def test_cohere_compatibility():
         ]
     }
 
-    print(f"\nUsing Cohere model alias: {data['model']}")
+    print(f"\nUsing model: {data['model']}")
     print(f"Request:")
     print(json.dumps(data, indent=2))
 
@@ -205,7 +205,7 @@ def run_all_tests():
         ("Simple Reranking", test_rerank_simple),
         ("Reranking with Documents", test_rerank_with_documents),
         ("Structured Documents", test_rerank_structured_docs),
-        ("Cohere Compatibility", test_cohere_compatibility)
+        ("LiteLLM Format", test_litellm_format)
     ]
 
     results = {}

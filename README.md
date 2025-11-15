@@ -22,9 +22,9 @@ Qwen3 Reranker models are cross-encoder models designed for document reranking t
 - **Architecture**: Built on Qwen3 foundation (decoder-only transformer)
 - **License**: Apache 2.0
 
-## 🚀 Cohere-Compatible API Server
+## 🚀 LiteLLM-Compatible Rerank API Server
 
-This project includes a production-ready REST API that implements the Cohere Rerank v2 API specification:
+This project includes a production-ready REST API implementing the Cohere Rerank v2 format, designed for use with LiteLLM:
 
 ```bash
 # Start the API server
@@ -35,27 +35,44 @@ python test_api.py
 ```
 
 **Features**:
-- ✅ Full Cohere Rerank v2 API compatibility
-- ✅ Drop-in replacement for Cohere API
+- ✅ Cohere Rerank v2 API format (works with LiteLLM)
 - ✅ Multiple model sizes (0.6B, 4B, 8B)
 - ✅ Model caching for fast inference
 - ✅ Automatic device selection (MPS/CPU)
 - ✅ Interactive API documentation (Swagger/ReDoc)
 - ✅ Structured document support
 
+**Available Models**:
+- `qwen-reranker-0.6b` - Fastest (1.12 GB)
+- `qwen-reranker-4b` - Balanced (7.51 GB)
+- `qwen-reranker-8b` - Best quality (15.27 GB)
+
 **Quick Example**:
 ```python
 import requests
 
 response = requests.post("http://localhost:8000/v2/rerank", json={
-    "model": "rerank-qwen-4b",
+    "model": "qwen-reranker-4b",
     "query": "machine learning algorithms",
     "documents": ["Neural networks...", "The weather...", "Random forests..."],
     "top_n": 2
 })
 ```
 
-See [API_DOCS.md](API_DOCS.md) for complete API documentation.
+**Use with LiteLLM**:
+```python
+from litellm import rerank
+
+response = rerank(
+    model="rerank/qwen-reranker-4b",
+    query="your query",
+    documents=["doc1", "doc2"],
+    api_base="http://localhost:8000/v2",
+    api_key="dummy"
+)
+```
+
+See [API_DOCS.md](API_DOCS.md) for complete documentation and [litellm_config.yaml](litellm_config.yaml) for LiteLLM configuration.
 
 ## Setup
 
