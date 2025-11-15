@@ -203,23 +203,16 @@ This will:
 
 ## Important Notes
 
-### About MLX Format
+### Platform Support
 
-These models are currently in **standard PyTorch/Transformers format (BF16)**.
-
-**MLX Conversion Status**:
-- MLX framework does not currently support reranker/sequence classification models natively
-- Custom MLX implementation would be required (estimated 1 week development effort)
-- For Apple Silicon optimization, these alternatives are available:
-  - Use PyTorch with MPS (Metal Performance Shaders) backend ✓
-  - Use Transformers library directly (currently working) ✓
-  - Wait for official MLX reranker support (future)
-  - Implement custom MLX reranker (requires ML expertise)
-
-**Current Performance**:
-- Models run on Apple Silicon using PyTorch MPS backend
+**Apple Silicon (M-series)**:
+- Models run using PyTorch with MPS (Metal Performance Shaders) backend
 - Good performance for development and testing
-- For production, consider GPU deployment with vLLM
+- Automatic device selection (MPS preferred, CPU fallback)
+
+**Production Deployment**:
+- For high-throughput production use, deploy on GPU hardware
+- API server supports both CPU and GPU backends
 
 ### vLLM on Apple Silicon
 
@@ -231,13 +224,19 @@ vLLM detected CPU platform (Apple Silicon) and runs in CPU mode:
 ## Project Structure
 
 ```
-qwen3-reranker-mlx/
+qwen3-reranker/
 ├── README.md              # This file
+├── API_DOCS.md            # Complete API documentation
 ├── requirements.txt       # Python dependencies
-├── simple_test.py        # Model verification script
-├── test_reranker.py      # Comprehensive vLLM testing script
-├── venv/                 # Python virtual environment
-└── models/               # Downloaded model files
+├── api_server.py          # LiteLLM-compatible API server
+├── test_api.py            # API test suite
+├── litellm_config.yaml    # LiteLLM configuration
+├── litellm_example.py     # LiteLLM usage examples
+├── demo_reranking.py      # Synthetic data demo
+├── simple_test.py         # Model verification script
+├── test_reranker.py       # vLLM testing script
+├── venv/                  # Python virtual environment
+└── models/                # Downloaded model files
     ├── models--Qwen--Qwen3-Reranker-0.6B/
     ├── models--Qwen--Qwen3-Reranker-4B/
     └── models--Qwen--Qwen3-Reranker-8B/
@@ -281,7 +280,7 @@ If you encounter OOM errors:
 
 This is expected with vLLM on CPU. Alternatives:
 - Use Transformers library instead (faster on Apple Silicon)
-- Use MLX when reranker support is available
+- Use the API server (optimized with model caching)
 - Deploy on GPU hardware for production
 
 ### Model Not Found
@@ -299,12 +298,12 @@ hf auth login
 ## Future Enhancements
 
 Potential improvements:
-- [ ] MLX format conversion (when supported)
-- [ ] Quantization (4-bit, 8-bit) for reduced memory
-- [ ] API server for reranking endpoints
-- [ ] Batch processing utilities
-- [ ] Performance optimization for Apple Silicon
+- [ ] Quantization (4-bit, 8-bit) for reduced memory usage
+- [ ] Batch processing utilities for the API
+- [ ] Advanced caching strategies
 - [ ] Docker deployment configuration
+- [ ] Kubernetes manifests
+- [ ] Prometheus metrics endpoint
 
 ## Contact
 
